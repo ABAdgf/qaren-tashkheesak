@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="قارن تشخيصك — قارن أسعار التحاليل المعملية والأشعة التشخيصية في مصر: ابنِ باقة تحاليلك وشوف إجمالي السعر في كل معمل، أو قارن سعر الأشعة بين المراكز. أسعار موثّقة بمصادرها.">
+<title>قارن تشخيصك | Qaren Tashkheesak — قارن أسعار التحاليل والأشعة في مصر</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo">قارن تشخيصك <span style="font-size:15px">| Qaren Tashkheesak</span><small data-i18n="brand.tag"></small></div>
+    <nav>
+      <a href="#labTab" data-i18n="nav.lab"></a>
+      <a href="#radTab" data-i18n="nav.radiology"></a>
+      <a href="#how" data-i18n="nav.how"></a>
+      <a href="#providers" data-i18n="nav.providers"></a>
+    </nav>
+    <button class="lang-btn" id="langToggle" type="button">English</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 data-i18n="hero.title"></h1>
+    <p data-i18n="hero.sub"></p>
+    <div class="stats">
+      <div class="stat"><b id="statTests">–</b><span data-i18n="hero.stats.tests"></span></div>
+      <div class="stat"><b id="statLabs">–</b><span data-i18n="hero.stats.labs"></span></div>
+      <div class="stat"><b id="statCentres">–</b><span data-i18n="hero.stats.centres"></span></div>
+      <div class="stat"><b id="statPrices">–</b><span data-i18n="hero.stats.prices"></span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- Tabs -->
+  <div class="tabs main-tabs">
+    <button class="tab big active" data-main-tab="lab" type="button"><span data-i18n="tab.lab"></span></button>
+    <button class="tab big" data-main-tab="rad" type="button"><span data-i18n="tab.radiology"></span></button>
+  </div>
+
+  <!-- ============ LAB TAB ============ -->
+  <section id="labTab">
+    <div class="panel-card" id="panelCard">
+      <div class="panel-head">
+        <h2>🧪 <span data-i18n="lab.panel"></span> <span class="muted" id="panelCount"></span></h2>
+        <button class="link-btn" id="clearPanelBtn" type="button" data-i18n="lab.panelClear"></button>
+      </div>
+      <div id="panelList"></div>
+      <div class="empty" id="panelEmpty">
+        <div class="big">🧪</div>
+        <h3 data-i18n="lab.panelEmpty"></h3>
+      </div>
+      <div id="totalsWrap" class="hidden">
+        <h3 data-i18n="lab.totals"></h3>
+        <p class="muted" data-i18n="lab.totalsHint"></p>
+        <div style="overflow-x:auto"><table class="cmp" id="totalsTable"></table></div>
+        <p class="disclaimer" data-i18n="disclaimer"></p>
+      </div>
+    </div>
+
+    <div class="filters">
+      <h2 data-i18n="lab.title"></h2>
+      <div class="search-row" style="max-width:100%">
+        <input type="text" id="labSearch" data-i18n-ph="lab.searchPh" aria-label="search tests">
+      </div>
+      <div class="chips" id="labCatChips"></div>
+      <div class="results-bar">
+        <h2><span id="testCount">0</span> <span data-i18n="results.count"></span></h2>
+        <span class="muted" id="backendNote"></span>
+      </div>
+      <div class="grid" id="testGrid"></div>
+      <div class="empty hidden" id="noTests">
+        <div class="big">🔍</div>
+        <h3 data-i18n="results.none"></h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RADIOLOGY TAB ============ -->
+  <section id="radTab" class="hidden">
+    <div class="filters">
+      <h2 data-i18n="rad.title"></h2>
+      <div class="filter-grid">
+        <div class="field">
+          <label for="radType" data-i18n="rad.type"></label>
+          <select id="radType">
+            <option value="mri" data-i18n="type.mri"></option>
+            <option value="ct" data-i18n="type.ct"></option>
+            <option value="xray" data-i18n="type.xray"></option>
+            <option value="us" data-i18n="type.us"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="radPart" data-i18n="rad.part"></label>
+          <select id="radPart"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="rad.contrast"></label>
+          <div class="seg" id="contrastSeg">
+            <button type="button" class="seg-btn active" data-contrast="off" data-i18n="rad.contrastOff"></button>
+            <button type="button" class="seg-btn" data-contrast="on" data-i18n="rad.contrastOn"></button>
+          </div>
+        </div>
+      </div>
+      <p class="muted" id="contrastNote" style="margin-top:12px" data-i18n="rad.contrastNote"></p>
+    </div>
+
+    <div class="results-bar">
+      <h2 id="radScanTitle"></h2>
+    </div>
+    <div id="radTableWrap" style="overflow-x:auto"></div>
+    <div class="empty hidden" id="radEmpty">
+      <div class="big">🩻</div>
+      <h3 data-i18n="rad.noPrices"></h3>
+      <p data-i18n="rad.noPricesHint"></p>
+    </div>
+    <p class="disclaimer" data-i18n="disclaimer"></p>
+
+    <div class="admin-card" style="margin-top:20px">
+      <h2 data-i18n="rad.rangesTitle"></h2>
+      <p class="muted" data-i18n="rad.rangesNote"></p>
+      <div style="overflow-x:auto"><table class="cmp" id="rangesTable"></table></div>
+      <ul class="muted" style="font-size:14px;line-height:1.9;margin:12px 0 0;padding-inline-start:20px">
+        <li data-i18n="rad.rangeNote1"></li>
+        <li data-i18n="rad.rangeNote2"></li>
+        <li data-i18n="rad.rangeNote3"></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ REPORT + LEAD ============ -->
+  <section class="block" id="report">
+    <div class="wrap" style="padding:0">
+      <div class="form-grid">
+        <div class="admin-card">
+          <h2 data-i18n="report.title"></h2>
+          <p class="muted" data-i18n="report.note"></p>
+          <form id="reportForm">
+            <div class="field" style="margin-bottom:12px"><label data-i18n="report.target"></label><input type="text" id="rpTarget" data-i18n-ph="report.targetPh" maxlength="120"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="report.labCentre"></label><input type="text" id="rpLab" maxlength="80"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="report.price"></label><input type="number" id="rpPrice" min="1" max="100000" dir="ltr"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="report.source"></label><input type="text" id="rpSource" data-i18n-ph="report.sourcePh" maxlength="200"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="report.name"></label><input type="text" id="rpName" maxlength="60"></div>
+            <button class="btn" type="submit" data-i18n="report.submit"></button>
+          </form>
+        </div>
+        <div class="admin-card">
+          <h2 data-i18n="lead.title"></h2>
+          <p class="muted" data-i18n="lead.note"></p>
+          <form id="leadForm">
+            <div class="field" style="margin-bottom:12px"><label data-i18n="lead.target"></label><input type="text" id="ldTarget" maxlength="120"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="lead.name"></label><input type="text" id="ldName" maxlength="60"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="lead.phone"></label><input type="tel" id="ldPhone" maxlength="20" dir="ltr"></div>
+            <div class="field" style="margin-bottom:12px"><label data-i18n="lead.question"></label><textarea id="ldQ" rows="2" maxlength="500"></textarea></div>
+            <button class="btn amber" type="submit" data-i18n="lead.submit"></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <h2 data-i18n="how.title"></h2>
+    <div class="how-grid">
+      <div class="how-card"><div class="num">🛡️</div><h3 data-i18n="how.1t"></h3><p data-i18n="how.1d"></p></div>
+      <div class="how-card"><div class="num">💰</div><h3 data-i18n="how.2t"></h3><p data-i18n="how.2d"></p></div>
+      <div class="how-card"><div class="num">🔄</div><h3 data-i18n="how.3t"></h3><p data-i18n="how.3d"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="providers" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2 data-i18n="providers.title"></h2>
+    <p class="lead" data-i18n="providers.body"></p>
+    <button class="btn" type="button" onclick="document.getElementById('report').scrollIntoView()"><span data-i18n="providers.cta"></span></button>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>قارن تشخيصك | Qaren Tashkheesak</b><br><span data-i18n="footer.note"></span></div>
+    <div>v1.0.0 — 2026-12-05</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
