@@ -37,10 +37,12 @@
 
   function setReportStatus(report, status) {
     if (window.TASHKHEESAK.useSupabase) {
+      // No silent local fallback: with dashboard-only moderation the anon
+      // key cannot change shared rows, and pretending otherwise would lie
+      // to the admin. The caller shows the dashboard hint on failure.
       return fetch(cfg.supabaseUrl + "/rest/v1/price_reports?id=eq." + encodeURIComponent(report.id), {
         method: "PATCH", headers: sbHeaders(), body: JSON.stringify({ status: status })
-      }).then(function (r) { if (!r.ok) throw new Error("supabase " + r.status); return true; })
-        .catch(function () { return setReportStatusLocal(report, status); });
+      }).then(function (r) { if (!r.ok) throw new Error("supabase " + r.status); return true; });
     }
     return Promise.resolve(setReportStatusLocal(report, status));
   }
@@ -52,9 +54,10 @@
   }
   function deleteReport(report) {
     if (window.TASHKHEESAK.useSupabase) {
+      // Fail closed, same as setReportStatus above — no silent local-only
+      // delete that pretends the shared row is gone.
       return fetch(cfg.supabaseUrl + "/rest/v1/price_reports?id=eq." + encodeURIComponent(report.id), { method: "DELETE", headers: sbHeaders() })
-        .then(function (r) { if (!r.ok) throw new Error("supabase " + r.status); return true; })
-        .catch(function () { return deleteReportLocal(report); });
+        .then(function (r) { if (!r.ok) throw new Error("supabase " + r.status); return true; });
     }
     return Promise.resolve(deleteReportLocal(report));
   }
@@ -178,16 +181,10 @@
   }
 
   /* ---------- wire up ---------- */
-  document.getElementById("pinBtn").addEventListener("click", function () {
-    if (document.getElementById("pinInput").value === cfg.adminPin) {
-      document.getElementById("pinCard").classList.add("hidden");
-      document.getElementById("adminBody").classList.remove("hidden");
-      refresh();
-    } else {
-      document.getElementById("pinErr").textContent = "الرمز غلط. جرّب تاني.";
-    }
-  });
-  document.getElementById("pinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("pinBtn").click(); });
+  // No PIN gate on purpose: any PIN shipped in a public repo is public.
+  // In Supabase mode the buttons below fail closed — moderation happens
+  // from the Supabase dashboard (see the note at the top of this page).
+  refresh();
 
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
@@ -207,10 +204,10 @@
     var report = allReports.find(function (r) { return String(r.id || r.created_at) === rid; });
     if (!report) return;
     var act = btn.getAttribute("data-act");
-    if (act === "approve") setReportStatus(report, "approved").then(function () { toast("تم اعتماد البلاغ ✓ — افتكر تحدّث السعر في data.js"); refresh(); });
-    if (act === "reject") setReportStatus(report, "rejected").then(function () { toast("تم رفض البلاغ"); refresh(); });
+    if (act === "approve") setReportStatus(report, "approved").then(function () { toast("تم اعتماد البلاغ ✓ — افتكر تحدّث السعر في data.js"); refresh(); }).catch(function () { toast("ممنوع من الموقع العام — راجع من لوحة تحكم Supabase"); });
+    if (act === "reject") setReportStatus(report, "rejected").then(function () { toast("تم رفض البلاغ"); refresh(); }).catch(function () { toast("ممنوع من الموقع العام — راجع من لوحة تحكم Supabase"); });
     if (act === "delete") {
-      if (confirm("متأكد إنك عايز تحذف البلاغ ده نهائيًا؟")) deleteReport(report).then(function () { toast("تم الحذف"); refresh(); });
+      if (confirm("متأكد إنك عايز تحذف البلاغ ده نهائيًا؟")) deleteReport(report).then(function () { toast("تم الحذف"); refresh(); }).catch(function () { toast("ممنوع من الموقع العام — احذف من لوحة تحكم Supabase"); });
     }
     if (act === "ai") aiCheck(report, item.querySelector(".ai-box"));
   });

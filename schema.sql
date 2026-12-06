@@ -8,9 +8,9 @@
 -- collision. Do NOT rename either table.
 --
 -- RLS policy: anyone may read APPROVED reports; anyone may insert a
--- pending report or a lead; updates/deletes are done from the admin
--- panel with the anon key + admin PIN gate in the app. For production,
--- move moderation behind Supabase Auth + an admins table.
+-- pending report or a lead; updates/deletes are dashboard-only
+-- (Supabase Auth, owner's login). The site ships no admin PIN:
+-- any string in a public repo is public.
 
 create table if not exists public.price_reports (
   id uuid primary key default gen_random_uuid(),
@@ -50,20 +50,23 @@ drop policy if exists "submit tashkheesak lead" on public.tashkheesak_leads;
 create policy "submit tashkheesak lead" on public.tashkheesak_leads
   for insert with check (true);
 
--- Moderation (approve/reject/delete) is done from the admin panel with the
--- anon key + admin PIN gate in the app. Approving a report does NOT change
--- a price — the admin updates data.js after confirming the price.
+-- Moderation (approve/reject/delete) is done from the Supabase dashboard
+-- with the owner's login, NOT from the public site: the site ships no
+-- admin PIN (any string in a public repo is public), so the anonymous key
+-- must never be able to moderate. Approving a report does NOT change a
+-- price — the admin updates data.js after confirming the price.
 drop policy if exists "moderate price reports" on public.price_reports;
 create policy "moderate price reports" on public.price_reports
-  for update using (true) with check (true);
+  for update to authenticated using (true) with check (true);
 drop policy if exists "delete price reports" on public.price_reports;
 create policy "delete price reports" on public.price_reports
-  for delete using (true);
+  for delete to authenticated using (true);
 
--- Leads are readable by the admin panel (anon key) in this demo setup.
+-- Leads (names/phones from price-confirmation requests) are readable only
+-- by a logged-in admin in the Supabase dashboard — never by the anon key.
 drop policy if exists "read tashkheesak leads" on public.tashkheesak_leads;
 create policy "read tashkheesak leads" on public.tashkheesak_leads
-  for select using (true);
+  for select to authenticated using (true);
 
 create index if not exists price_reports_status_idx on public.price_reports (status, created_at desc);
 create index if not exists tashkheesak_leads_created_idx on public.tashkheesak_leads (created_at desc);

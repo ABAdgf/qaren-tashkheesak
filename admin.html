@@ -9,19 +9,14 @@
 <body>
 <div class="admin-wrap">
   <h1>🛡️ لوحة إدارة قارن تشخيصك</h1>
-  <p class="muted">هذه الصفحة غير مربوطة علنًا من الموقع. بلاغات الأسعار تظهر للزوار فقط بعد الموافقة هنا وتحديث السعر في data.js.</p>
+  <p class="muted">هذه الصفحة غير مربوطة علنًا من الموقع. بلاغات الأسعار تظهر للزوار فقط بعد اعتمادها من لوحة تحكم Supabase وتحديث السعر في data.js.</p>
 
-  <div class="admin-card" id="pinCard">
-    <h2>دخول المشرف</h2>
-    <p class="muted">اكتب رمز الإدارة (الافتراضي في config.js — غيّره قبل النشر).</p>
-    <div class="form-grid">
-      <div class="field"><label>رمز الإدارة</label><input type="password" id="pinInput" dir="ltr"></div>
-    </div>
-    <div style="margin-top:12px"><button class="btn" id="pinBtn" type="button">دخول</button></div>
-    <p class="muted" id="pinErr" style="color:var(--danger)"></p>
+  <div class="admin-card">
+    <h2>المراجعة من لوحة Supabase</h2>
+    <p class="muted">مفيش رمز إدارة هنا عن قصد: أي رمز مكتوب في كود عام بيبقى عام. في وضع العرض (localStorage) الأزرار تحت بتعدّل نسخة متصفحك بس. ولو فعّلت Supabase، الاعتماد والرفض والحذف وقراءة الليدز بتتعمل من لوحة تحكم Supabase بعد تسجيل الدخول — والموقع العام مبيقدرش يعملها.</p>
   </div>
 
-  <div id="adminBody" class="hidden">
+  <div id="adminBody">
     <div class="admin-card">
       <h2>إحصائيات</h2>
       <div class="stat-grid" id="statGrid"></div>

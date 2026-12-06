@@ -221,9 +221,10 @@ const index = read("index.html");
   check("index.html references " + s, index.indexOf(s) !== -1);
 });
 const admin = read("admin.html");
-["config.js", "data.js", "app.js", "admin.js", "pinInput", "tab-queue", "tab-leads", "tab-directory", "gemKey"].forEach(function (s) {
+["config.js", "data.js", "app.js", "admin.js", "tab-queue", "tab-leads", "tab-directory", "gemKey"].forEach(function (s) {
   check("admin.html references " + s, admin.indexOf(s) !== -1);
 });
+check("admin.html has no PIN gate", admin.indexOf("pinInput") === -1 && admin.indexOf("pinCard") === -1);
 check("admin.html is not linked anywhere from index.html", index.indexOf("admin.html") === -1);
 check("index.html is RTL Arabic by default", /<html lang="ar" dir="rtl">/.test(index));
 check("index.html carries the indicative-prices disclaimer", /data-i18n="disclaimer"/.test(index));
@@ -235,17 +236,18 @@ const secretPatterns = [
   [/sk-[A-Za-z0-9]{10,}/, "OpenAI-style key"],
   [/eyJ[A-Za-z0-9_-]{10,}\.eyJ/, "JWT token"],
   [/supabase\.co\/.*anon.*[A-Za-z0-9]{20,}/i, "Supabase anon key value"],
-  [/password\s*[:=]\s*["'][^"']{4,}["']/i, "hardcoded password (other than the documented admin PIN placeholder)"]
+  [/password\s*[:=]\s*["'][^"']{4,}["']/i, "hardcoded password"]
 ];
 secretPatterns.forEach(function (p) {
-  let src = allSrc;
-  if (p[1].indexOf("password") !== -1) src = allSrc.replace(/adminPin:\s*"[^"]*"/g, "");
-  check("no " + p[1], !p[0].test(src));
+  // No admin PIN is shipped anymore (a PIN in a public repo is public),
+  // so no carve-out here: any hardcoded password fails.
+  check("no " + p[1], !p[0].test(allSrc));
 });
 const cfgSrc = read("config.js");
 check("config.js has the real Supabase project URL", /lexffvkbiixkyqtlrznc\.supabase\.co/.test(cfgSrc));
 check("config.js ships an empty anon-key placeholder", /supabaseAnonKey:\s*""\s*,/.test(cfgSrc));
 check("config.js uses window.TASHKHEESAK_CONFIG", cfgSrc.indexOf("window.TASHKHEESAK_CONFIG") !== -1);
+check("config.js ships no admin PIN", cfgSrc.indexOf("adminPin") === -1);
 
 console.log("== app features ==");
 const appSrc = read("app.js") + read("admin.js");

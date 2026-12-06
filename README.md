@@ -29,7 +29,7 @@ No "price-comparison site for diagnostics in Egypt" exists. The gap is the *cros
 **Both tabs:**
 - **"بلّغ عن سعر مختلف"** — report a different price (stored as pending in Supabase `price_reports` or localStorage; appears only after admin approval).
 - **"اطلب تأكيد السعر"** — lead form per lab/centre (Supabase `tashkheesak_leads` or localStorage).
-- **Admin panel** (`admin.html`, not linked publicly): PIN-gated moderation queue for price reports, leads, directory stats, and an advisory Gemini AI plausibility check (key in localStorage only). Approving a report never changes a price automatically — the admin updates `data.js` after confirming.
+- **Admin panel** (`admin.html`, not linked publicly): moderation queue for price reports, leads, directory stats, and an advisory Gemini AI plausibility check (key in localStorage only). In local-demo mode the buttons edit this browser's copy only; shared-data moderation happens from the Supabase dashboard (no PIN is shipped — a PIN in a public repo is public). Approving a report never changes a price automatically — the admin updates `data.js` after confirming.
 - **Bilingual** Arabic (default, RTL) + English, full i18n parity.
 
 ## Honesty rules (baked into the code, enforced by tests)
@@ -62,7 +62,7 @@ python3 -m http.server 8000
 
 No build step, no CDN dependencies — pure HTML/CSS/JS, system fonts. Works from any static host (GitHub Pages, Vercel, Netlify).
 
-Admin panel: open `admin.html` and enter the admin PIN (default `tashkheesak2026` in `config.js` — change it before publishing).
+Admin panel: open `admin.html` for the local-demo queue and stats. To moderate shared reports/leads, use the Supabase dashboard (Table Editor) with your own login — the public site cannot moderate, by design (no PIN is shipped: any PIN in a public repo is public).
 
 ## Supabase (optional — the demo works without it)
 
@@ -87,7 +87,7 @@ Checks data integrity, price honesty (every price must be in the verified allowl
 - **Cold start:** prices cover 48 of 210 lab cells and 14 of 136 radiology cells. Coverage grows only as sources are checked and visitors report prices. Most cells honestly say "call to confirm" — that is the point, not a bug.
 - **Prices must be re-verified by phone before going**; labs change prices with offers and insurance contracts, and the radiology sources themselves call their prices indicative.
 - **Vezeeta competition risk:** Vezeeta already has lab booking + in-app prices; if it adds panel totals or a radiology table, this product's edge shrinks to independence (it is not owned by any lab) and breadth (all labs/centres, not just Vezeeta partners).
-- **Moderation is PIN-gated, not Auth-gated:** for production, move the admin panel behind Supabase Auth + an `admins` table.
+- **Moderation is dashboard-only, not PIN-gated:** no PIN is shipped in the repo (a public repo cannot keep a PIN secret); shared-data moderation requires a Supabase login, and RLS restricts update/delete/lead-reads to the authenticated role.
 - **One unseeded row:** the lumbar-MRI guide also lists "كيرو سكان — مدينة نصر — 2,000 جنيه". It was not seeded because the verified brief named only Mega/Egy/Prestige for lumbar MRI and the centre name spelling (كيرو vs كايرو سكان) needs confirming first — see the note in `data.js`.
 
 ## Live demo
